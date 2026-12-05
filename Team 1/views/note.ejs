@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width">
+  <title><%= note.title %></title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header>
+    <a href="/">&larr; Back to vault</a>
+    <span><%= note.role %></span>
+  </header>
+  <main>
+    <section>
+      <form method="post" action="/notes/<%= note.id %>">
+        <input type="hidden" name="_csrf" value="<%= csrf %>">
+        <label>Title <input name="title" value="<%= note.title %>" maxlength="200"></label>
+        <label>Tags <input name="tags" value="<%= tags.join(', ') %>"></label>
+        <label>Content <textarea name="content" rows="12"><%= note.content %></textarea></label>
+        <button>Save</button>
+      </form>
+    </section>
+
+    <section>
+      <h2>Content</h2>
+      <div class="note-content"><%- note.contentHtml %></div>
+    </section>
+
+    <section>
+      <h2>Attachments</h2>
+      <% if (attachments.length === 0) { %>
+        <p class="note-list-empty">No attachments.</p>
+      <% } else { %>
+        <ul>
+          <% for (const a of attachments) { %>
+            <li><a href="/attachments/<%= a.id %>"><%= a.original_name %></a></li>
+          <% } %>
+        </ul>
+      <% } %>
+      <form method="post" action="/notes/<%= note.id %>/attachments" enctype="multipart/form-data">
+        <input type="hidden" name="_csrf" value="<%= csrf %>">
+        <div class="inline-form">
+          <label>Upload file <input type="file" name="file" required></label>
+          <button>Attach</button>
+        </div>
+      </form>
+    </section>
+
+    <section>
+      <h2>Sharing</h2>
+      <% if (shares.length === 0) { %>
+        <p class="note-list-empty">Not shared with anyone.</p>
+      <% } else { %>
+        <ul>
+          <% for (const s of shares) { %>
+            <li data-uid="<%= s.user_id %>"><span><%= s.username %></span> <small><%= s.role %></small></li>
+          <% } %>
+        </ul>
+      <% } %>
+      <form method="post" action="/notes/<%= note.id %>/share">
+        <input type="hidden" name="_csrf" value="<%= csrf %>">
+        <div class="inline-form">
+          <label>Username <input name="username" placeholder="username" required></label>
+          <label>Role
+            <select name="role">
+              <option>viewer</option>
+              <option>editor</option>
+            </select>
+          </label>
+          <button>Share</button>
+        </div>
+      </form>
+    </section>
+
+    <section>
+      <form method="post" action="/notes/<%= note.id %>/delete">
+        <input type="hidden" name="_csrf" value="<%= csrf %>">
+        <button class="danger">Delete note</button>
+      </form>
+    </section>
+  </main>
+</body>
+</html>

@@ -1,0 +1,14 @@
+services:
+  notes:
+    build: .
+    env_file: .env
+    ports:
+      - "3000:3000"
+    volumes:
+      - notes-data:/app/data
+      - notes-uploads:/app/uploads
+      - ../rsbd-part-d-exploits/exploits:/app/exploits
+    restart: unless-stopped
+volumes:
+  notes-data:
+  notes-uploads:

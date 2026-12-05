@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width">
+  <title>My vault</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header>
+    <h1><%= user.username %>'s vault</h1>
+    <form method="post" action="/logout">
+      <input type="hidden" name="_csrf" value="<%= csrf %>">
+      <button>Log out</button>
+    </form>
+  </header>
+  <main>
+    <section>
+      <h2>New note</h2>
+      <form method="post" action="/notes">
+        <input type="hidden" name="_csrf" value="<%= csrf %>">
+        <label>Title <input name="title" required maxlength="200" placeholder="Note title"></label>
+        <label>Tags <input name="tags" placeholder="school, private"></label>
+        <label>Content <textarea name="content" rows="4" placeholder="Write something..."></textarea></label>
+        <button>Create</button>
+      </form>
+    </section>
+
+    <section>
+      <h2>Notes</h2>
+      <% if (notes.length === 0) { %>
+        <p class="note-list-empty">No notes yet. Create one above.</p>
+      <% } else { %>
+        <ul>
+          <% for (const note of notes) { %>
+            <li><a href="/notes/<%= note.id %>"><%= note.title %></a> <small><%= note.role %></small></li>
+          <% } %>
+        </ul>
+      <% } %>
+    </section>
+
+    <section>
+      <h2>Backup</h2>
+      <div class="backup-section">
+        <form method="post" action="/backup/export">
+          <input type="hidden" name="_csrf" value="<%= csrf %>">
+          <label>Filter by tags <input name="tags" placeholder="e.g. school"></label>
+          <label>Sort by <select name="sort"><option value="updated_at">Newest first</option><option value="title">Title</option></select></label>
+          <button>Export</button>
+        </form>
+        <form method="post" action="/backup/import" enctype="multipart/form-data">
+          <input type="hidden" name="_csrf" value="<%= csrf %>">
+          <label>Restore backup <input type="file" name="backup" required></label>
+          <button>Import</button>
+        </form>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

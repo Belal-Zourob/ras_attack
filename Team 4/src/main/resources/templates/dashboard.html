@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NoteFlow — My Notes</title>
+    <link rel="stylesheet" th:href="@{/css/vault.css}">
+</head>
+<body>
+<nav class="navbar">
+    <a th:href="@{/dashboard}" class="navbar-brand">NoteFlow</a>
+    <div class="navbar-links">
+        <a th:href="@{/dashboard}">My Notes</a>
+        <a th:href="@{/notes/new}">+ New Note</a>
+        <a th:href="@{/backup}">Export &amp; Import</a>
+        <a th:href="@{/vault/setup}">Settings</a>
+        <form th:action="@{/logout}" method="post">
+            <button type="submit" class="btn btn-secondary">Sign Out (<span th:text="${user.username}"></span>)</button>
+        </form>
+    </div>
+</nav>
+
+<div class="container">
+    <div th:if="${statusMessage}" class="alert alert-success" th:text="${statusMessage}"></div>
+    <div th:if="${errorMessage}" class="alert alert-error" th:text="${errorMessage}"></div>
+
+    <div class="grid-2">
+        <div>
+            <div class="card">
+                <div class="card-header">
+                    <div>
+                        <h3 th:text="${vault.name}">My Workspace</h3>
+                        <span class="muted" th:text="${vault.description}"></span>
+                    </div>
+                    <a th:href="@{/notes/new}" class="btn">+ New Note</a>
+                </div>
+
+                <form th:action="@{/dashboard}" method="get" class="search-bar">
+                    <input type="text" name="q" class="form-control"
+                           th:value="${searchQuery}"
+                           placeholder="Search notes by keyword or tag:work ...">
+                    <select name="sort" class="form-control">
+                        <option value="updated_at" th:selected="${sortOption == 'updated_at'}">Last Modified</option>
+                        <option value="created_at" th:selected="${sortOption == 'created_at'}">Date Created</option>
+                        <option value="title" th:selected="${sortOption == 'title'}">Alphabetical</option>
+                        <option value="relevance" th:selected="${sortOption == 'relevance'}">Best Match</option>
+                    </select>
+                    <button type="submit" class="btn">Search</button>
+                </form>
+
+                <div th:if="${#lists.isEmpty(myNotes)}" class="muted">
+                    No notes found. Click "+ New Note" to write your first note.
+                </div>
+
+                <div th:each="note : ${myNotes}" class="note-list-item">
+                    <div>
+                        <a th:href="@{/notes/{uuid}(uuid=${note.noteUuid})}" class="navbar-brand" th:text="${note.title}">Note Title</a>
+                        <span th:if="${note.pinned}" class="badge">PINNED</span>
+                        <span class="badge" th:text="${note.classification}">PERSONAL</span>
+                        <div class="muted">
+                            Tags: <span th:text="${#strings.isEmpty(note.tags) ? 'none' : note.tags}"></span>
+                        </div>
+                    </div>
+                    <a th:href="@{/notes/{uuid}(uuid=${note.noteUuid})}" class="btn btn-secondary">Open</a>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h3>Shared With Me</h3>
+                </div>
+                <div th:if="${#lists.isEmpty(sharedWithMe)}" class="muted">
+                    No notes have been shared with you yet.
+                </div>
+                <div th:each="share : ${sharedWithMe}" class="note-list-item">
+                    <div>
+                        <a th:href="@{/notes/{uuid}(uuid=${share.note.noteUuid})}" class="navbar-brand" th:text="${share.note.title}">Shared Title</a>
+                        <span class="badge" th:text="${share.permission}">READ</span>
+                        <div class="muted">
+                            Shared by <span th:text="${share.owner.username}"></span>
+                        </div>
+                    </div>
+                    <a th:href="@{/notes/{uuid}(uuid=${share.note.noteUuid})}" class="btn btn-secondary">Open</a>
+                </div>
+            </div>
+        </div>
+
+        <div>
+            <div class="card">
+                <div class="card-header">
+                    <h3>Workspace Overview</h3>
+                </div>
+                <p class="muted">Signed in as <strong th:text="${user.username}"></strong></p>
+                <p class="muted">Total notes: <strong th:text="${#lists.size(myNotes)}">0</strong></p>
+                <div class="form-group">
+                    <a th:href="@{/vault/setup}" class="btn btn-secondary">Manage Workspace &amp; Sync Key</a>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h3>Recent Activity</h3>
+                </div>
+                <div th:if="${#lists.isEmpty(auditLogs)}" class="muted">
+                    No recent activity yet.
+                </div>
+                <div th:each="entry : ${auditLogs}" class="note-list-item">
+                    <div>
+                        <div th:text="${entry.summary}">Activity</div>
+                        <div class="muted" th:text="${entry.occurredAt}"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

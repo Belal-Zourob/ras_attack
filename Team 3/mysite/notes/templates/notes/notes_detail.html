@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">Note Details</div>
+            <div class="card-body">
+                <h1 class="fs-5">{{note.title}}</h1>
+                <p>{{note.text}}</p>
+                {% if note.attachments.all %}
+                    <h6 class="mt-3">Attachments</h6>
+                    <ul>
+                    {% for attachment in note.attachments.all %}
+                        <li><a href="{{ attachment.file.url }}" target="_blank">{{ attachment }}</a></li>
+                    {% endfor %}
+                    </ul>
+                {% endif %}
+            </div>
+            <div class="card-footer">
+                <a href="{% url 'notes.list' %}" class="btn btn-sm btn-primary">Back</a>
+                {% if note.user == request.user %}
+                    <a href="{% url 'notes.update' pk=note.id %}" class="btn btn-sm btn-warning">Edit</a>
+                    <a href="{% url 'notes.share' pk=note.id %}" class="btn btn-sm btn-info">Share</a>
+                    <a href="{% url 'notes.delete' pk=note.id %}" class="btn btn-sm btn-danger">Delete</a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,4 @@
+target/
+data/
+*.vaultbak
+.DS_Store

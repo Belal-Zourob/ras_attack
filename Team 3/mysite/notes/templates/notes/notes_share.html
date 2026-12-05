@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">Share Note: {{ note.title }}</div>
+            <div class="card-body">
+                <form action="" method="post">
+                    {% csrf_token %}
+                    {{ form }}
+                    <button type="submit" class="btn btn-sm btn-success mt-2">Share</button>
+                </form>
+
+                {% if messages %}
+                    {% for message in messages %}
+                        <div class="alert alert-{{ message.tags }} mt-2">
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+                {% endif %}
+
+                {% if form.errors %}
+                    <div class="alert alert-danger mt-2">
+                        {{ form.errors }}
+                    </div>
+                {% endif %}
+
+                <hr>
+                <h6>Shared with</h6>
+                {% if note.shared_with.all %}
+                    <ul>
+                        {% for user in note.shared_with.all %}
+                            <li>{{ user.username }}</li>
+                        {% endfor %}
+                    </ul>
+                {% else %}
+                    <p class="text-muted">Not shared with anyone yet.</p>
+                {% endif %}
+            </div>
+            <div class="card-footer">
+                <a href="{% url 'notes.detail' pk=note.id %}" class="btn btn-sm btn-primary">Back to Note</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

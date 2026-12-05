@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NoteFlow — Sign In</title>
+    <link rel="stylesheet" th:href="@{/css/vault.css}">
+</head>
+<body>
+<div class="auth-container">
+    <div class="card">
+        <div class="card-header">
+            <h2>NoteFlow</h2>
+            <span class="badge">Cloud Workspace</span>
+        </div>
+
+        <div th:if="${param.error}" class="alert alert-error">
+            Sign-in could not be completed. Please try again.
+        </div>
+        <div th:if="${param.logout}" class="alert alert-success">
+            You have been signed out of your workspace.
+        </div>
+
+        <p class="muted">
+            Organize your notes, attach files, and collaborate with your team in one workspace.
+        </p>
+
+        <div class="form-group">
+            <a th:href="@{/oauth2/authorization/keycloak}" class="btn btn-oauth">
+                Continue with Keycloak SSO
+            </a>
+        </div>
+
+        <p class="muted">
+            Don't have an account yet? Click <strong>Continue with Keycloak SSO</strong> and select <strong>Register</strong> on the sign-in screen to create your account and personal workspace.
+        </p>
+    </div>
+</div>
+</body>
+</html>

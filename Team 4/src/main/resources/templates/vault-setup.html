@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NoteFlow — Workspace Settings</title>
+    <link rel="stylesheet" th:href="@{/css/vault.css}">
+</head>
+<body>
+<nav class="navbar">
+    <a th:href="@{/dashboard}" class="navbar-brand">NoteFlow</a>
+    <div class="navbar-links">
+        <a th:href="@{/dashboard}">My Notes</a>
+        <a th:href="@{/notes/new}">+ New Note</a>
+        <a th:href="@{/backup}">Export &amp; Import</a>
+        <a th:href="@{/vault/setup}">Workspace Settings</a>
+    </div>
+</nav>
+
+<div class="container">
+    <div th:if="${statusMessage}" class="alert alert-success" th:text="${statusMessage}"></div>
+    <div th:if="${errorMessage}" class="alert alert-error" th:text="${errorMessage}"></div>
+
+    <div class="grid-2">
+        <div class="card">
+            <div class="card-header">
+                <h3>Personal Workspace Settings</h3>
+            </div>
+            <form th:action="@{/vault/setup}" method="post">
+                <div class="form-group">
+                    <label for="vaultName">Workspace Name</label>
+                    <input id="vaultName" name="vaultName" type="text" class="form-control" th:value="${vault.name}" required>
+                </div>
+                <div class="form-group">
+                    <label for="vaultDescription">Description</label>
+                    <input id="vaultDescription" name="vaultDescription" type="text" class="form-control" th:value="${vault.description}">
+                </div>
+                <button type="submit" class="btn">Save Settings</button>
+            </form>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <h3>Account &amp; Sync Details</h3>
+            </div>
+            <div class="form-group">
+                <label>Signed in as</label>
+                <div class="token-box" th:text="${user.username + ' (' + user.email + ')'}"></div>
+            </div>
+            <div class="form-group">
+                <label>Workspace ID</label>
+                <div class="token-box" th:text="${vault.vaultUuid}"></div>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

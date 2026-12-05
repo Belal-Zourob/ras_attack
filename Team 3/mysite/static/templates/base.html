@@ -1,0 +1,46 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.1/dist/css/bootstrap.min.css">
+</head>
+<body>
+
+    <nav class="navbar navbar-dark bg-dark">
+        <div class="ms-auto">
+            {% if user.is_authenticated %}
+                <a href="{% url 'notes.list' %}" class="btn btn-outline-light">Home</a>
+                <a href="{% url 'notes.new' %}" class="btn btn-outline-light">Create</a>
+                <a href="{% url 'vault' %}" class="btn btn-outline-light">Vault</a>
+                <form method="post" action="{% url 'logout' %}">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-outline-light">logout</button>
+                </form>
+
+            {% else %}
+                <a href="{% url 'login' %}" class="btn btn-outline-light">Login</a>
+                <a href="{% url 'signup' %}" class="btn btn-outline-light">Signup</a>
+                <a href="{% url 'oidc_authentication_init' %}" class="btn btn-outline-light">SSO Login</a>
+
+            {% endif %}
+        </div>
+    </nav>
+
+    <form method="post" action="{% url 'logout' %}">
+        {% csrf_token %}
+        <button type="submit">logout</button>
+    </form>
+    <div class="container my-5">
+        {% block content %}
+        {% endblock %}
+    </div>
+
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.1/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+</html>

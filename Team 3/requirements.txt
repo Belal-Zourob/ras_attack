@@ -1,0 +1,17 @@
+asgiref==3.12.1
+certifi==2026.10.23
+cffi==2.1.1
+charset-normalizer==3.5.2
+cryptography==50.0.2
+Django==5.2.18
+gunicorn==26.2.0
+idna==3.20
+mozilla-django-oidc==5.0.2
+psycopg2-binary==2.9.13
+pycparser==3.11
+PyJWT==2.15.1
+python-dotenv==1.2.4
+requests==2.34.2
+sqlparse==0.6.0
+typing_extensions==4.16.0
+urllib3==2.8.0

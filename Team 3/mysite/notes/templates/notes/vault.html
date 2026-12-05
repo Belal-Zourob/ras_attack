@@ -1,0 +1,44 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">Personal Vault</div>
+            <div class="card-body">
+                <p class="mb-3">Welcome to your personal vault, <strong>{{ request.user.username }}</strong>.</p>
+                <p class="text-muted">Export all your notes (including attachments) as a protected backup, or import them back.</p>
+
+                <hr>
+                <h5>Export Backup</h5>
+                <form action="{% url 'vault.export' %}" method="post">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label for="export_password" class="form-label">Backup Password (optional - leave empty for unencrypted JSON)</label>
+                        <input type="password" class="form-control" id="export_password" name="password" placeholder="Enter password to encrypt backup">
+                    </div>
+                    <button type="submit" class="btn btn-success">Export All Notes</button>
+                </form>
+
+                <hr>
+                <h5>Import Backup</h5>
+                <p><a href="{% url 'vault.import' %}" class="btn btn-primary">Go to Import Page</a></p>
+
+                {% if messages %}
+                    {% for message in messages %}
+                        <div class="alert alert-{{ message.tags }} mt-2">
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+                {% endif %}
+            </div>
+            <div class="card-footer">
+                <a href="{% url 'notes.list' %}" class="btn btn-sm btn-primary">Back to Notes</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

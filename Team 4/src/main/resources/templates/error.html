@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NoteFlow — Notice</title>
+    <link rel="stylesheet" th:href="@{/css/vault.css}">
+</head>
+<body>
+<div class="auth-container">
+    <div class="card">
+        <div class="card-header">
+            <h2 th:text="${errorTitle != null ? errorTitle : 'Unable to Complete Request'}">Notice</h2>
+            <span class="badge" th:text="${status != null ? status : 400}">400</span>
+        </div>
+        <p th:text="${errorMessage != null ? errorMessage : 'The requested page or action could not be completed.'}"></p>
+        <div class="form-group">
+            <a th:href="@{/dashboard}" class="btn">Back to My Notes</a>
+        </div>
+    </div>
+</div>
+</body>
+</html>

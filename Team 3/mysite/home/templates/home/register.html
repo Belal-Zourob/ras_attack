@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card-header">Sign-up Now</div>
+        <div class="card-body">
+            <form action="" method="post">
+                {%csrf_token%}
+                {{form.as_p}}
+                <input type="submit" class="btn btn-sm btn-success" value="Sign Up" name="Submit">
+            </form>
+            <p style="margin-top:1rem;">
+              <a href="{% url 'oidc_authentication_init' %}" class="btn btn-sm btn-primary">Sign up / Login with Keycloak (SSO)</a>
+            </p>
+        </div>
+    </div>
+</div> 
+
+{% endblock %}

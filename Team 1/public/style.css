@@ -1,0 +1,67 @@
+:root {
+  --bg: #f0f2f5;
+  --surface: #ffffff;
+  --primary: #4f46e5;
+  --primary-hover: #4338ca;
+  --text: #1a1a2e;
+  --text-muted: #6b7280;
+  --border: #e5e7eb;
+  --radius: 0.5rem;
+  --shadow: 0 1px 3px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.06);
+  --shadow-lg: 0 4px 12px rgba(0,0,0,0.1);
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+  color: var(--text);
+  background: var(--bg);
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; }
+body { max-width: 800px; margin: 0 auto; padding: 1.5rem; }
+header {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 1rem 0; margin-bottom: 1rem; border-bottom: 1px solid var(--border);
+}
+header h1 { font-size: 1.4rem; font-weight: 600; }
+header a { color: var(--primary); text-decoration: none; font-weight: 500; }
+header a:hover { text-decoration: underline; }
+header span { font-size: 0.85rem; color: var(--text-muted); background: var(--bg); padding: 0.25rem 0.6rem; border-radius: 1rem; }
+main { display: grid; gap: 1.25rem; }
+section, main > form {
+  background: var(--surface); padding: 1.25rem; border-radius: var(--radius);
+  border: 1px solid var(--border); box-shadow: var(--shadow);
+}
+h2 { font-size: 1rem; font-weight: 600; margin-bottom: 0.75rem; color: var(--text); }
+label { display: grid; gap: 0.25rem; margin-bottom: 0.75rem; font-size: 0.85rem; font-weight: 500; color: var(--text-muted); }
+input, textarea, select {
+  font: inherit; font-size: 0.95rem; padding: 0.5rem 0.7rem;
+  border: 1px solid var(--border); border-radius: var(--radius);
+  background: var(--surface); color: var(--text); transition: border-color 0.15s;
+}
+input:focus, textarea:focus, select:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(79,70,229,0.1); }
+textarea { resize: vertical; }
+button {
+  font: inherit; font-size: 0.9rem; padding: 0.5rem 1.2rem; cursor: pointer;
+  border: none; border-radius: var(--radius); font-weight: 500;
+  background: var(--primary); color: white; transition: background 0.15s;
+}
+button:hover { background: var(--primary-hover); }
+header button { background: transparent; color: var(--text-muted); padding: 0.4rem 0.8rem; border: 1px solid var(--border); }
+header button:hover { background: var(--bg); color: var(--text); }
+.danger { background: #dc2626; color: white; }
+.danger:hover { background: #b91c1c; }
+ul { list-style: none; padding: 0; }
+ul li { padding: 0.6rem 0; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+ul li:last-child { border-bottom: none; }
+ul li a { color: var(--text); text-decoration: none; font-weight: 500; }
+ul li a:hover { color: var(--primary); }
+small { font-size: 0.75rem; color: var(--text-muted); background: var(--bg); padding: 0.15rem 0.5rem; border-radius: 1rem; }
+.note-list-empty { color: var(--text-muted); font-size: 0.9rem; padding: 1rem 0; text-align: center; }
+.inline-form { display: flex; gap: 0.5rem; align-items: end; }
+.inline-form label { flex: 1; margin-bottom: 0; }
+.inline-form button { align-self: end; }
+.backup-section { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+.backup-section form { display: grid; gap: 0.5rem; }
+input[type="file"] { font-size: 0.85rem; }
+input[type="file"]::file-selector-button {
+  font: inherit; font-size: 0.8rem; padding: 0.35rem 0.7rem; cursor: pointer;
+  border: 1px solid var(--border); border-radius: var(--radius);
+  background: var(--bg); color: var(--text); margin-right: 0.5rem;
+}

@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NoteFlow — Note</title>
+    <link rel="stylesheet" th:href="@{/css/vault.css}">
+</head>
+<body>
+<nav class="navbar">
+    <a th:href="@{/dashboard}" class="navbar-brand">NoteFlow</a>
+    <div class="navbar-links">
+        <a th:href="@{/dashboard}">My Notes</a>
+        <a th:href="@{/backup}">Export &amp; Import</a>
+        <a th:href="@{/vault/setup}">Settings</a>
+    </div>
+</nav>
+
+<div class="container">
+    <div th:if="${statusMessage}" class="alert alert-success" th:text="${statusMessage}"></div>
+    <div th:if="${errorMessage}" class="alert alert-error" th:text="${errorMessage}"></div>
+
+    <div class="grid-2">
+        <div>
+            <div class="card">
+                <div class="card-header">
+                    <div>
+                        <h2 th:text="${note.title}">Note Title</h2>
+                        <span class="badge" th:text="${note.classification}">PERSONAL</span>
+                        <span class="muted">By <strong th:text="${note.owner.username}"></strong> &bull; ID: <code th:text="${note.noteUuid}"></code></span>
+                    </div>
+                    <form th:if="${isOwner}" th:action="@{/notes/{uuid}/delete(uuid=${note.noteUuid})}" method="post">
+                        <button type="submit" class="btn btn-danger">Delete</button>
+                    </form>
+                </div>
+
+                <div class="note-content-box" th:utext="${note.sanitizedHtml}"></div>
+
+                <div th:if="${canWrite}">
+                    <hr class="card-header">
+                    <h4>Edit Note</h4>
+                    <form th:action="@{/notes/{uuid}/edit(uuid=${note.noteUuid})}" method="post">
+                        <div class="form-group">
+                            <label for="title">Title</label>
+                            <input id="title" name="title" type="text" class="form-control" th:value="${note.title}" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="classification">Folder / Label</label>
+                            <select id="classification" name="classification" class="form-control">
+                                <option value="CONFIDENTIAL" th:selected="${note.classification == 'CONFIDENTIAL'}">Personal</option>
+                                <option value="INTERNAL" th:selected="${note.classification == 'INTERNAL'}">Work</option>
+                                <option value="RESTRICTED" th:selected="${note.classification == 'RESTRICTED'}">Archive</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="tags">Tags</label>
+                            <input id="tags" name="tags" type="text" class="form-control" th:value="${note.tags}">
+                        </div>
+                        <div class="form-group">
+                            <label for="rawContent">Content</label>
+                            <textarea id="rawContent" name="rawContent" class="form-control" th:text="${note.rawContent}"></textarea>
+                        </div>
+                        <div class="form-group" th:if="${isOwner}">
+                            <label>
+                                <input type="checkbox" name="pinned" value="true" th:checked="${note.pinned}"> Pin to top
+                            </label>
+                        </div>
+                        <button type="submit" class="btn">Save Changes</button>
+                    </form>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h3>Linked Notes</h3>
+                </div>
+                <div th:if="${#lists.isEmpty(referencedNotes)}" class="muted">
+                    No related notes linked yet.
+                </div>
+                <div th:each="refNote : ${referencedNotes}" class="note-list-item">
+                    <div>
+                        <strong th:text="${refNote.title}">Related Note</strong>
+                        <span class="badge" th:text="${refNote.classification}"></span>
+                        <div class="muted" th:text="${refNote.rawContent}"></div>
+                    </div>
+                </div>
+
+                <div th:if="${canWrite}">
+                    <hr class="card-header">
+                    <form th:action="@{/notes/{uuid}/references(uuid=${note.noteUuid})}" method="post">
+                        <div class="form-group">
+                            <label for="targetNoteUuid">Link Another Note (Note ID)</label>
+                            <input id="targetNoteUuid" name="targetNoteUuid" type="text" class="form-control" required placeholder="Paste Note ID">
+                        </div>
+                        <div class="form-group">
+                            <label for="referenceLabel">Reference Label</label>
+                            <input id="referenceLabel" name="referenceLabel" type="text" class="form-control" placeholder="Background reading">
+                        </div>
+                        <button type="submit" class="btn btn-secondary">Link Note</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div>
+            <div class="card">
+                <div class="card-header">
+                    <h3>Attachments</h3>
+                </div>
+                <div th:if="${#lists.isEmpty(attachments)}" class="muted">
+                    No files attached to this note.
+                </div>
+                <div th:each="att : ${attachments}" class="note-list-item">
+                    <div>
+                        <a th:href="@{/attachments/{id}(id=${att.attachmentUuid})}" th:text="${att.originalFilename}">file.pdf</a>
+                        <div class="muted">
+                            <span th:text="${att.contentType}"></span> &bull; <span th:text="${att.fileSize}"></span> bytes
+                        </div>
+                    </div>
+                    <form th:if="${canWrite}" th:action="@{/notes/{nUuid}/attachments/{aUuid}/delete(nUuid=${note.noteUuid},aUuid=${att.attachmentUuid})}" method="post">
+                        <button type="submit" class="btn btn-danger">Remove</button>
+                    </form>
+                </div>
+
+                <div th:if="${canWrite}">
+                    <hr class="card-header">
+                    <form th:action="@{/notes/{uuid}/attachments(uuid=${note.noteUuid})}" method="post" enctype="multipart/form-data">
+                        <div class="form-group">
+                            <label for="file">Attach File (Max 10MB)</label>
+                            <input id="file" name="file" type="file" class="form-control" required>
+                        </div>
+                        <button type="submit" class="btn">Upload File</button>
+                    </form>
+                </div>
+            </div>
+
+            <div class="card" th:if="${isOwner}">
+                <div class="card-header">
+                    <h3>Share Note</h3>
+                </div>
+                <div th:if="${#lists.isEmpty(shares)}" class="muted">
+                    Only you have access to this note.
+                </div>
+                <div th:each="s : ${shares}" class="note-list-item">
+                    <div>
+                        <strong th:text="${s.recipient.username}">user</strong>
+                        <span class="badge" th:text="${s.permission}">READ</span>
+                    </div>
+                    <form th:action="@{/notes/{uuid}/shares/{id}/revoke(uuid=${note.noteUuid},id=${s.id})}" method="post">
+                        <button type="submit" class="btn btn-danger">Remove</button>
+                    </form>
+                </div>
+
+                <hr class="card-header">
+                <form th:action="@{/notes/{uuid}/shares(uuid=${note.noteUuid})}" method="post">
+                    <div class="form-group">
+                        <label for="targetUsername">Invite Collaborator (Username)</label>
+                        <input id="targetUsername" name="targetUsername" type="text" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="permission">Access Level</label>
+                        <select id="permission" name="permission" class="form-control">
+                            <option value="READ">Can view</option>
+                            <option value="WRITE">Can edit</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn">Share</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NoteFlow — New Note</title>
+    <link rel="stylesheet" th:href="@{/css/vault.css}">
+</head>
+<body>
+<nav class="navbar">
+    <a th:href="@{/dashboard}" class="navbar-brand">NoteFlow</a>
+    <div class="navbar-links">
+        <a th:href="@{/dashboard}">Back to Notes</a>
+    </div>
+</nav>
+
+<div class="container">
+    <div class="card">
+        <div class="card-header">
+            <h3>Create New Note</h3>
+        </div>
+        <form th:action="@{/notes}" method="post">
+            <div class="form-group">
+                <label for="title">Title</label>
+                <input id="title" name="title" type="text" class="form-control" placeholder="Meeting notes, project plan..." required>
+            </div>
+            <div class="form-group">
+                <label for="classification">Folder / Label</label>
+                <select id="classification" name="classification" class="form-control">
+                    <option value="CONFIDENTIAL">Personal</option>
+                    <option value="INTERNAL">Work</option>
+                    <option value="RESTRICTED">Archive</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="tags">Tags (comma-separated)</label>
+                <input id="tags" name="tags" type="text" class="form-control" placeholder="work, ideas, roadmap">
+            </div>
+            <div class="form-group">
+                <label for="rawContent" th:inline="none">Note Content (supports rich text &amp; formula blocks)</label>
+                <textarea id="rawContent" name="rawContent" class="form-control" placeholder="Write your note here..." required></textarea>
+            </div>
+            <div class="form-group">
+                <label>
+                    <input type="checkbox" name="pinned" value="true"> Pin note to top of workspace
+                </label>
+            </div>
+            <button type="submit" class="btn">Save Note</button>
+        </form>
+    </div>
+</div>
+</body>
+</html>
