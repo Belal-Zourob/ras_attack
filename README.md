@@ -1,6 +1,6 @@
 # Exploit scripts — Part D
 
-Proof-of-concept scripts for the 34 findings in [`../vulnerabilities.md`](../vulnerabilities.md).
+Proof-of-concept scripts for the 24 findings in [`../vulnerabilities.md`](../vulnerabilities.md).
 Each script has a `.md` beside it with its own prerequisites, command line, expected output and
 verification status. The **Exploit** column of every table in §2 of `vulnerabilities.md` links to
 both.
@@ -19,21 +19,21 @@ re-run against the hardened versions later and the result read mechanically:
 Every script prints its evidence as it goes and includes at least one **negative control**, so a
 positive result cannot be explained by the harness.
 
-## Results of the run on 2026-12-03
+## Results of the runs (2026-12-03; Team 4 re-run live on 2026-12-06)
 
 | Team | Scripts | `[VULNERABLE]` | `[NOT VULNERABLE]` | `[INCONCLUSIVE]` |
 |---|---|---|---|---|
-| 1 — `secure-notes` | 9 | 7 | 2 | 0 |
-| 2 — `notevault` | 8 | 1 | 3 | 4 |
-| 3 — `mysite` | 10 | 8 | 2 | 0 |
-| 4 — `ciphervault` | 8 | 3 | 2 | 3 |
-| **Total** | **35** | **19** | **9** | **7** |
+| 1 — `secure-notes` | 6 | 6 | 0 | 0 |
+| 2 — `notevault` | 5 | 1 | 0 | 4 |
+| 3 — `mysite` | 8 | 8 | 0 | 0 |
+| 4 — `ciphervault` | 6 | 6 | 0 | 0 |
+| **Total** | **25** | **21** | **0** | **4** |
 
-Teams 1 and 3 were deployed natively and every finding was exercised live. Teams 2 and 4 could not
-be deployed here (Docker, Maven, PostgreSQL and the external Keycloak IdP were all unavailable), so
-their scripts verify every code condition offline and report `[INCONCLUSIVE]` for the leg that needs
-HTTP. Team 4's crypto, sanitizer, query and ACL findings are demonstrated by **compiling and running
-Team 4's own classes**, not by re-implementing them.
+Teams 1 and 3 were deployed natively and every finding was exercised live. Team 4 was deployed
+locally (its own Docker Compose file, Keycloak realm `team04`) and every finding was exercised live
+with the scripts in `team4/ciphervault/attack/`. Team 2 could not be deployed here (Docker,
+PostgreSQL and the Keycloak IdP were unavailable), so its scripts verify every code condition
+offline and report `[INCONCLUSIVE]` for the leg that needs HTTP.
 
 ## Requirements
 
@@ -42,15 +42,14 @@ Team 4's own classes**, not by re-implementing them.
 | 1 | Node.js 22 (no npm packages) |
 | 2 | Python 3; `cryptography` for `t2-03` only |
 | 3 | Python 3, standard library only |
-| 4 | Python 3 and a JDK 21 (`--jdk`, `$RSBD_JDK` or `$JAVA_HOME`) |
+| 4 | Python 3, standard library only; a running Team 4 instance and two Keycloak accounts. Optional: `playwright` for `t4-01 --browser`, `cryptography` for `t4-05 --passphrase` |
 
 ## Scope rules observed
 
 * No script uses any value from a `.env` file. The assignment places application secrets out of
   scope (§3.4), and the two backup-encryption findings (T1-05, T4-05) recover plaintext **without**
   the key, which is the point.
-* No denial-of-service demonstrations (§3.1). Where a defect has a DoS-adjacent consequence —
-  T2-07's orphaned blobs — it is recorded as a data-handling defect and not pursued as a DoS.
+* No denial-of-service demonstrations (§3.1).
 * No script classifies a finding as intended or unintended (§4.3).
 * Destructive operations are not performed: `t2-02` reports the arbitrary-file-delete leg and does
   not execute it, and the default read target is `/etc/hostname`, not a credential file.
@@ -63,4 +62,3 @@ Team 4's own classes**, not by re-implementing them.
 |---|---|
 | `_lib/rsbd.py` | HTTP client, cookie handling, verdict/evidence printing, offline source assertions |
 | `_lib/t1.mjs` | the same for the Node scripts, plus Team 1 session handling |
-| `_lib/javaharness.py` | stubs Spring's two annotations and compiles Team 4's shipped sources verbatim, checksummed against the originals |
