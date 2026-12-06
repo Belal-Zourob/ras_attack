@@ -84,11 +84,11 @@ an executable exploit script, which §4.2 of the assignment requires and this pa
 
 | # | Team 1 (Node/Express/EJS/SQLite) | Exploit |
 |---|---|---|
-| T1-01 | Stored XSS in note content — markdown image URL re-decodes quotes, `/` separator defeats the `on*` filter | [script](exploits/team1/secure-notes/t1-01-stored-xss-markdown-image.mjs) · [doc](exploits/team1/secure-notes/t1-01-stored-xss-markdown-image.mjs.md) |
-| T1-02 | Blind SQL injection in backup export `ORDER BY` (`sort` parameter) | [script](exploits/team1/secure-notes/t1-02-sqli-backup-export-order-by.mjs) · [doc](exploits/team1/secure-notes/t1-02-sqli-backup-export-order-by.mjs.md) |
-| T1-03 | Prototype pollution in note preferences → viewer gains edit/delete/share | [script](exploits/team1/secure-notes/t1-03-prototype-pollution-authz-bypass.mjs) · [doc](exploits/team1/secure-notes/t1-03-prototype-pollution-authz-bypass.mjs.md) |
-| T1-04 | Login CSRF — OAuth `state` not bound to the browser; ID-token `nonce` check disabled | [script](exploits/team1/secure-notes/t1-04-login-csrf-state-not-bound.mjs) · [doc](exploits/team1/secure-notes/t1-04-login-csrf-state-not-bound.mjs.md) |
-| T1-05 | Backup uses unauthenticated AES-256-CBC under one server-wide key — **and the import endpoint is a padding oracle** (raised from Medium in Part D, see §8) | [script](exploits/team1/secure-notes/t1-05-backup-cbc-no-integrity.mjs) · [doc](exploits/team1/secure-notes/t1-05-backup-cbc-no-integrity.mjs.md)<br>[script](exploits/team1/secure-notes/t1-05-backup-cbc-padding-oracle.mjs) · [doc](exploits/team1/secure-notes/t1-05-backup-cbc-padding-oracle.mjs.md) |
+| T1-01 | Stored XSS in note content — markdown image URL re-decodes quotes, `/` separator defeats the `on*` filter | [script](exploits/team1/secure-notes/attack/t1-01-live-stored-xss.py) · [doc](exploits/team1/secure-notes/attack/t1-01-live-stored-xss.md) |
+| T1-02 | Blind SQL injection in backup export `ORDER BY` (`sort` parameter) | [script](exploits/team1/secure-notes/attack/t1-02-live-sqli-backup-sort.py) · [doc](exploits/team1/secure-notes/attack/t1-02-live-sqli-backup-sort.md) |
+| T1-03 | Prototype pollution in note preferences → viewer gains edit/delete/share | [script](exploits/team1/secure-notes/attack/t1-03-live-prototype-pollution.py) · [doc](exploits/team1/secure-notes/attack/t1-03-live-prototype-pollution.md) |
+| T1-04 | Login CSRF — OAuth `state` not bound to the browser; ID-token `nonce` check disabled | [script](exploits/team1/secure-notes/attack/t1-04-live-login-csrf.py) · [doc](exploits/team1/secure-notes/attack/t1-04-live-login-csrf.md) |
+| T1-05 | Backup uses unauthenticated AES-256-CBC under one server-wide key — **and the import endpoint is a padding oracle** (raised from Medium in Part D, see §8) | [script](exploits/team1/secure-notes/attack/t1-05-live-backup-padding-oracle.py) · [doc](exploits/team1/secure-notes/attack/t1-05-live-backup-padding-oracle.md) |
 
 | # | Team 2 (Fastify/Next.js/Postgres/Keycloak) | Exploit |
 |---|---|---|
@@ -1700,7 +1700,7 @@ from this environment. Every finding above is marked with exactly how far it was
 
 ## 8. Part D: exploit scripts, and corrections produced by running them
 
-Part D added 25 executable proof-of-concept scripts under `exploits/<team_nr>/<team_name>/`, one
+Part D added 24 executable proof-of-concept scripts under `exploits/<team_nr>/<team_name>/`, one
 `.md` per script, linked from the **Exploit** column of every table in §2. Running them against
 deployed instances corrected three statements made earlier in this report. Each correction below was
 produced by measurement, and the script that produced it is named.
@@ -1712,7 +1712,7 @@ produced by measurement, and the script that produced it is named.
 > *Padding oracle.* Bad padding, bad JSON and an owner mismatch all return HTTP 400 with the
 > byte-identical body `Backup could not be processed`. No oracle.
 
-That is wrong. `exploits/team1/secure-notes/t1-05-backup-cbc-padding-oracle.mjs`, run against a
+That is wrong. `exploits/team1/secure-notes/attack/t1-05-live-backup-padding-oracle.py`, run against a
 live instance, observes **two distinguishable bodies**: the bare string when `decryptBackup`
 succeeds and JSON parsing then fails, and the rendered HTML error page from `server.js:213` when
 `decryptBackup` itself throws. A sweep of all 256 values of the preceding ciphertext block returns
@@ -1742,7 +1742,9 @@ in the application's origin. The verdict stands at High.
 ### 8.4 Which findings were validated against a running instance, and which could not be
 
 Teams 1 and 3 were deployed natively in this environment and every one of their findings was
-exercised live. Team 4 was deployed locally with its own Docker Compose file and the `team04`
+exercised live. The Team 1 scripts in `exploits/team1/secure-notes/attack/` log in through
+Keycloak like a browser (no database access) and were also checked against a copy of Team 1's
+code with each finding fixed, where every one of them reports `[NOT VULNERABLE]`. Team 4 was deployed locally with its own Docker Compose file and the `team04`
 Keycloak realm, and every Team 4 finding was exercised live with the scripts in
 `exploits/team4/ciphervault/attack/`, which log in through Keycloak and attack the running
 application over HTTP. Team 2 could not be deployed: it needs Docker Compose (PostgreSQL + Keycloak +
