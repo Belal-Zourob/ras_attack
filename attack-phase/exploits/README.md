@@ -19,29 +19,28 @@ re-run against the hardened versions later and the result read mechanically:
 Every script prints its evidence as it goes and includes at least one **negative control**, so a
 positive result cannot be explained by the harness.
 
-## Results of the runs (2026-12-03; Team 4 re-run live on 2026-12-06)
+## Results of the runs (2026-12-03; Teams 1, 2 and 4 re-run live on 2026-12-06)
 
 | Team | Scripts | `[VULNERABLE]` | `[NOT VULNERABLE]` | `[INCONCLUSIVE]` |
 |---|---|---|---|---|
 | 1 — `secure-notes` | 5 | 5 | 0 | 0 |
-| 2 — `notevault` | 5 | 1 | 0 | 4 |
+| 2 — `notevault` | 5 | 5 | 0 | 0 |
 | 3 — `mysite` | 8 | 8 | 0 | 0 |
 | 4 — `ciphervault` | 6 | 6 | 0 | 0 |
-| **Total** | **24** | **20** | **0** | **4** |
+| **Total** | **24** | **24** | **0** | **0** |
 
 Teams 1 and 3 were deployed natively and every finding was exercised live; the Team 1 scripts
 in `team1/secure-notes/attack/` log in through Keycloak like a browser (helper `_t1.py`). Team 4 was deployed
 locally (its own Docker Compose file, Keycloak realm `team04`) and every finding was exercised live
-with the scripts in `team4/ciphervault/attack/`. Team 2 could not be deployed here (Docker,
-PostgreSQL and the Keycloak IdP were unavailable), so its scripts verify every code condition
-offline and report `[INCONCLUSIVE]` for the leg that needs HTTP.
+with the scripts in `team4/ciphervault/attack/`. The Team 2 scripts in `team2/notevault/attack/` work the same way (helper `_t2.py`, web app
+on port 3100, realm `notes`).
 
 ## Requirements
 
 | Team | Needs |
 |---|---|
 | 1 | Python 3, standard library only; a running Team 1 instance and Keycloak accounts (realm `team01`). Optional: `playwright` for `t1-01 --browser` |
-| 2 | Python 3; `cryptography` for `t2-03` only |
+| 2 | Python 3, standard library only; a running Team 2 stack (web app on port 3100, its own Keycloak with `alice`, `bob`, `mallory`). Optional: `playwright` for `--browser` |
 | 3 | Python 3, standard library only |
 | 4 | Python 3, standard library only; a running Team 4 instance and two Keycloak accounts. Optional: `playwright` for `t4-01 --browser`, `cryptography` for `t4-05 --passphrase` |
 
@@ -52,8 +51,8 @@ offline and report `[INCONCLUSIVE]` for the leg that needs HTTP.
   the key, which is the point.
 * No denial-of-service demonstrations (§3.1).
 * No script classifies a finding as intended or unintended (§4.3).
-* Destructive operations are not performed: `t2-02` reports the arbitrary-file-delete leg and does
-  not execute it, and the default read target is `/etc/hostname`, not a credential file.
+* Destructive operations are not performed: `t2-02` demonstrates the file read only and does not
+  execute the delete leg; its default read target is `/etc/passwd` (no password hashes).
 * `t1-03` pollutes `Object.prototype` process-wide. The script resets the flag at the end, but
   restart the Team 1 application after running it; the script says so in its output.
 

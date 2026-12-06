@@ -92,11 +92,11 @@ an executable exploit script, which §4.2 of the assignment requires and this pa
 
 | # | Team 2 (Fastify/Next.js/Postgres/Keycloak) | Exploit |
 |---|---|---|
-| T2-01 | SQL injection in help search → every user's notes in one request | [script](exploits/team2/notevault/t2-01-sqli-help-search.py) · [doc](exploits/team2/notevault/t2-01-sqli-help-search.py.md) |
-| T2-02 | Backup restore stores the attacker-controlled filename as the storage path → arbitrary file read **and** arbitrary file delete, as root | [script](exploits/team2/notevault/t2-02-backup-import-arbitrary-file-read.py) · [doc](exploits/team2/notevault/t2-02-backup-import-arbitrary-file-read.py.md) |
-| T2-03 | AES-256-GCM nonce reused for every item in a backup → plaintext recovery without the passphrase | [script](exploits/team2/notevault/t2-03-backup-gcm-nonce-reuse.py) · [doc](exploits/team2/notevault/t2-03-backup-gcm-nonce-reuse.py.md) |
-| T2-04 | Write-share recipients can list, add, change and revoke the owner's shares | [script](exploits/team2/notevault/t2-04-write-share-privilege-escalation.py) · [doc](exploits/team2/notevault/t2-04-write-share-privilege-escalation.py.md) |
-| T2-05 | Process-global `lastChallenge` fallback in the OIDC callback → login CSRF | [script](exploits/team2/notevault/t2-05-login-csrf-global-challenge.py) · [doc](exploits/team2/notevault/t2-05-login-csrf-global-challenge.py.md) |
+| T2-01 | SQL injection in help search → every user's notes in one request | [script](exploits/team2/notevault/attack/t2-01-live-sqli-help-search.py) · [doc](exploits/team2/notevault/attack/t2-01-live-sqli-help-search.md) |
+| T2-02 | Backup restore stores the attacker-controlled filename as the storage path → arbitrary file read **and** arbitrary file delete, as root | [script](exploits/team2/notevault/attack/t2-02-live-backup-file-read.py) · [doc](exploits/team2/notevault/attack/t2-02-live-backup-file-read.md) |
+| T2-03 | AES-256-GCM nonce reused for every item in a backup → plaintext recovery without the passphrase | [script](exploits/team2/notevault/attack/t2-03-live-backup-nonce-reuse.py) · [doc](exploits/team2/notevault/attack/t2-03-live-backup-nonce-reuse.md) |
+| T2-04 | Write-share recipients can list, add, change and revoke the owner's shares | [script](exploits/team2/notevault/attack/t2-04-live-write-share-escalation.py) · [doc](exploits/team2/notevault/attack/t2-04-live-write-share-escalation.md) |
+| T2-05 | Process-global `lastChallenge` fallback in the OIDC callback → login CSRF | [script](exploits/team2/notevault/attack/t2-05-live-login-csrf.py) · [doc](exploits/team2/notevault/attack/t2-05-live-login-csrf.md) |
 
 | # | Team 3 (Django 5.2) | Exploit |
 |---|---|---|
@@ -1742,16 +1742,9 @@ in the application's origin. The verdict stands at High.
 ### 8.4 Which findings were validated against a running instance, and which could not be
 
 Teams 1 and 3 were deployed natively in this environment and every one of their findings was
-exercised live. The Team 1 scripts in `exploits/team1/secure-notes/attack/` log in through
-Keycloak like a browser (no database access) and were also checked against a copy of Team 1's
-code with each finding fixed, where every one of them reports `[NOT VULNERABLE]`. Team 4 was deployed locally with its own Docker Compose file and the `team04`
-Keycloak realm, and every Team 4 finding was exercised live with the scripts in
-`exploits/team4/ciphervault/attack/`, which log in through Keycloak and attack the running
-application over HTTP. Team 2 could not be deployed: it needs Docker Compose (PostgreSQL + Keycloak +
-the API), Docker is unavailable here and no embedded PostgreSQL build is published for the Python
-version present.
-
-Rather than assume exploitability, the Team 2 scripts verify offline every code condition the
-exploit rests on. T2-03 is fully demonstrated offline, because the defect is in the backup file
-format. Every script that could not complete its live leg prints `[INCONCLUSIVE]`, exits 2, and
-states the reason. Per-finding status is in each script's `.md`.
+exercised live. Teams 1, 2 and 4 each have a folder `attack/` with scripts that log in through the
+team's Keycloak like a browser (no database access) and attack the running application over HTTP.
+Team 4 was run against its own Docker Compose deployment (realm `team04`). The Team 1 and Team 2
+scripts were also run against each team's own code built and started locally, and against a copy of
+that code with each finding fixed, where every one of them reports `[NOT VULNERABLE]`. Per-finding
+details are in each script's `.md`.
