@@ -19,7 +19,7 @@ re-run against the hardened versions later and the result read mechanically:
 Every script prints its evidence as it goes and includes at least one **negative control**, so a
 positive result cannot be explained by the harness.
 
-## Results of the runs (2026-12-03; Teams 1, 2 and 4 re-run live on 2026-12-06)
+## Results of the runs (live, 2026-12-06/07)
 
 | Team | Scripts | `[VULNERABLE]` | `[NOT VULNERABLE]` | `[INCONCLUSIVE]` |
 |---|---|---|---|---|
@@ -29,11 +29,19 @@ positive result cannot be explained by the harness.
 | 4 — `ciphervault` | 6 | 6 | 0 | 0 |
 | **Total** | **24** | **24** | **0** | **0** |
 
-Teams 1 and 3 were deployed natively and every finding was exercised live; the Team 1 scripts
-in `team1/secure-notes/attack/` log in through Keycloak like a browser (helper `_t1.py`). Team 4 was deployed
-locally (its own Docker Compose file, Keycloak realm `team04`) and every finding was exercised live
-with the scripts in `team4/ciphervault/attack/`. The Team 2 scripts in `team2/notevault/attack/` work the same way (helper `_t2.py`, web app
-on port 3100, realm `notes`).
+Every script lives in an `attack/` folder per team, logs in like a browser (no database access)
+and attacks the running application over HTTP:
+
+| Team | Folder | Helper | Login |
+|---|---|---|---|
+| 1 | `team1/secure-notes/attack/` | `_t1.py` | Keycloak (realm `team01`) |
+| 2 | `team2/notevault/attack/` | `_t2.py` | Keycloak (realm `notes`), web app on port 3100 |
+| 3 | `team3/mysite/attack/` | `_t3.py` | local Django form `/login/` or Keycloak SSO (`--login auto`), app on port 8000 |
+| 4 | `team4/ciphervault/attack/` | `_t4browser.py` | Keycloak (realm `team04`) |
+
+All scripts support `--browser` / `--headed` / `--keep-open` (screenshots in
+`screenshots/<finding>/`) where there is something to see; several support `--step` (wait for Enter
+between steps).
 
 ## Requirements
 
@@ -41,7 +49,7 @@ on port 3100, realm `notes`).
 |---|---|
 | 1 | Python 3, standard library only; a running Team 1 instance and Keycloak accounts (realm `team01`). Optional: `playwright` for `t1-01 --browser` |
 | 2 | Python 3, standard library only; a running Team 2 stack (web app on port 3100, its own Keycloak with `alice`, `bob`, `mallory`). Optional: `playwright` for `--browser` |
-| 3 | Python 3, standard library only |
+| 3 | Python 3, standard library only; a running Team 3 instance (`cd "Team 3" && docker compose up --build`, port 8000) and one or two accounts (local `/signup/` or Keycloak SSO). `t3-06`/`t3-07` need `DEBUG` truthy, which the documented `DEBUG=False` gives. Optional: `playwright` for `--browser` |
 | 4 | Python 3, standard library only; a running Team 4 instance and two Keycloak accounts. Optional: `playwright` for `t4-01 --browser`, `cryptography` for `t4-05 --passphrase` |
 
 ## Scope rules observed
@@ -60,4 +68,7 @@ on port 3100, realm `notes`).
 
 | File | Purpose |
 |---|---|
-| `_lib/rsbd.py` | HTTP client, cookie handling, verdict/evidence printing, offline source assertions |
+| `team1/secure-notes/attack/_t1.py` | Team 1: Keycloak login, notes, shares, backups, browser |
+| `team2/notevault/attack/_t2.py` | Team 2: Keycloak login, API calls, backups, browser |
+| `team3/mysite/attack/_t3.py` | Team 3: local/SSO login, notes, shares, vault, browser |
+| `team4/ciphervault/attack/_t4browser.py` | Team 4: browser (Playwright) support |

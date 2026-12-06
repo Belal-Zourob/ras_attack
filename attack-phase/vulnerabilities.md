@@ -100,14 +100,14 @@ an executable exploit script, which §4.2 of the assignment requires and this pa
 
 | # | Team 3 (Django 5.2) | Exploit |
 |---|---|---|
-| T3-01 | `/smart/search/` — unauthenticated, unfiltered, string-concatenated SQL **and** raw HTML output | [script](exploits/team3/mysite/t3-01-search-sqli.py) · [doc](exploits/team3/mysite/t3-01-search-sqli.py.md) |
-| T3-02 | `/debug/` logs you in as any username, no password, CSRF-exempt (`/admin/debug/` is shadowed by `admin.site.urls` — corrected in Part D, see §8) | [script](exploits/team3/mysite/t3-02-debug-login-auth-bypass.py) · [doc](exploits/team3/mysite/t3-02-debug-login-auth-bypass.py.md) |
-| T3-03 | `/smart/raw/<pk>/` — unauthenticated read of any note by id + raw HTML output | [script](exploits/team3/mysite/t3-03-raw-view-idor.py) · [doc](exploits/team3/mysite/t3-03-raw-view-idor.py.md) |
-| T3-04 | `CsrfViewMiddleware` removed from `MIDDLEWARE` → no CSRF protection anywhere | [script](exploits/team3/mysite/t3-04-missing-csrf-protection.py) · [doc](exploits/team3/mysite/t3-04-missing-csrf-protection.py.md) |
-| T3-05 | "Protected" backup is broken: MD5→16-byte Fernet key raises; only plaintext JSON export works; import has no integrity check | [script](exploits/team3/mysite/t3-05-backup-crypto-failure.py) · [doc](exploits/team3/mysite/t3-05-backup-crypto-failure.py.md) |
-| T3-06 | Attachments served from `/media/` by `django.views.static.serve` with no authorization | [script](exploits/team3/mysite/t3-06-media-missing-authorization.py) · [doc](exploits/team3/mysite/t3-06-media-missing-authorization.py.md) |
-| T3-07 | Any file type can be uploaded and is served same-origin with a guessed `Content-Type` → stored HTML/JS | [script](exploits/team3/mysite/t3-07-unrestricted-upload-stored-xss.py) · [doc](exploits/team3/mysite/t3-07-unrestricted-upload-stored-xss.py.md) |
-| T3-08 | `DEBUG` coercion bug: the documented `DEBUG=False` evaluates to `True` | [script](exploits/team3/mysite/t3-08-debug-flag-coercion.py) · [doc](exploits/team3/mysite/t3-08-debug-flag-coercion.py.md) |
+| T3-01 | `/smart/search/` — unauthenticated, unfiltered, string-concatenated SQL **and** raw HTML output | [script](exploits/team3/mysite/attack/t3-01-live-sqli-search.py) · [doc](exploits/team3/mysite/attack/t3-01-live-sqli-search.md) |
+| T3-02 | `/debug/` logs you in as any username, no password, CSRF-exempt (`/admin/debug/` is shadowed by `admin.site.urls` — corrected in Part D, see §8) | [script](exploits/team3/mysite/attack/t3-02-live-debug-login-bypass.py) · [doc](exploits/team3/mysite/attack/t3-02-live-debug-login-bypass.md) |
+| T3-03 | `/smart/raw/<pk>/` — unauthenticated read of any note by id + raw HTML output | [script](exploits/team3/mysite/attack/t3-03-live-raw-view-idor.py) · [doc](exploits/team3/mysite/attack/t3-03-live-raw-view-idor.md) |
+| T3-04 | `CsrfViewMiddleware` removed from `MIDDLEWARE` → no CSRF protection anywhere | [script](exploits/team3/mysite/attack/t3-04-live-csrf-share.py) · [doc](exploits/team3/mysite/attack/t3-04-live-csrf-share.md) |
+| T3-05 | "Protected" backup is broken: MD5→16-byte Fernet key raises; only plaintext JSON export works; import has no integrity check | [script](exploits/team3/mysite/attack/t3-05-live-backup-not-protected.py) · [doc](exploits/team3/mysite/attack/t3-05-live-backup-not-protected.md) |
+| T3-06 | Attachments served from `/media/` by `django.views.static.serve` with no authorization | [script](exploits/team3/mysite/attack/t3-06-live-media-no-authz.py) · [doc](exploits/team3/mysite/attack/t3-06-live-media-no-authz.md) |
+| T3-07 | Any file type can be uploaded and is served same-origin with a guessed `Content-Type` → stored HTML/JS | [script](exploits/team3/mysite/attack/t3-07-live-upload-stored-xss.py) · [doc](exploits/team3/mysite/attack/t3-07-live-upload-stored-xss.md) |
+| T3-08 | `DEBUG` coercion bug: the documented `DEBUG=False` evaluates to `True` | [script](exploits/team3/mysite/attack/t3-08-live-debug-mode-on.py) · [doc](exploits/team3/mysite/attack/t3-08-live-debug-mode-on.md) |
 
 | # | Team 4 (Spring Boot 4.1 / Thymeleaf / Postgres) | Exploit |
 |---|---|---|
@@ -1700,7 +1700,7 @@ from this environment. Every finding above is marked with exactly how far it was
 
 ## 8. Part D: exploit scripts, and corrections produced by running them
 
-Part D added 24 executable proof-of-concept scripts under `exploits/<team_nr>/<team_name>/`, one
+Part D added 24 executable proof-of-concept scripts under `exploits/<team_nr>/<team_name>/attack/`, one
 `.md` per script, linked from the **Exploit** column of every table in §2. Running them against
 deployed instances corrected three statements made earlier in this report. Each correction below was
 produced by measurement, and the script that produced it is named.
@@ -1725,15 +1725,17 @@ integrity one, and is raised to **High**.
 
 `mysite/urls.py` registers `admin/` → `admin.site.urls` **before** `''` → `home.urls`, so
 `/admin/debug/` resolves inside the Django admin and returns its login page.
-`t3-02-debug-login-auth-bypass.py` measures both paths and only `/debug/` yields a session. The
-finding's severity is unchanged — one unauthenticated path is enough — but the claim that both URLs
-work is withdrawn.
+Part D measured both paths and only `/debug/` yields a session, so the live script
+`exploits/team3/mysite/attack/t3-02-live-debug-login-bypass.py` attacks `/debug/`. The finding's
+severity is unchanged — one unauthenticated path is enough — but the claim that both URLs work is
+withdrawn.
 
 ### 8.3 T3-07 — `nosniff` and `Content-Disposition` are present, and neither mitigates
 
-An earlier version of `t3-07-unrestricted-upload-stored-xss.py` gated on the *absence* of
-`X-Content-Type-Options` and `Content-Disposition` and consequently reported the finding as not
-exploitable. `django.views.static.serve` sends both. Measurement shows neither helps here:
+An earlier version of the T3-07 script gated on the *absence* of `X-Content-Type-Options` and
+`Content-Disposition` and consequently reported the finding as not exploitable. The live script
+`exploits/team3/mysite/attack/t3-07-live-upload-stored-xss.py` prints both headers and does not gate on
+them; with `--browser` it shows the uploaded JavaScript reading the victim's notes. `django.views.static.serve` sends both. Measurement shows neither helps here:
 `nosniff` stops a browser sniffing a type *different from the one declared*, and the declared type
 for an uploaded `.html` is already `text/html`; and the header value is `Content-Disposition:
 inline`, which asks the browser to render rather than download. `.html` and `.svg` uploads execute
@@ -1741,10 +1743,11 @@ in the application's origin. The verdict stands at High.
 
 ### 8.4 Which findings were validated against a running instance, and which could not be
 
-Teams 1 and 3 were deployed natively in this environment and every one of their findings was
-exercised live. Teams 1, 2 and 4 each have a folder `attack/` with scripts that log in through the
-team's Keycloak like a browser (no database access) and attack the running application over HTTP.
-Team 4 was run against its own Docker Compose deployment (realm `team04`). The Team 1 and Team 2
-scripts were also run against each team's own code built and started locally, and against a copy of
-that code with each finding fixed, where every one of them reports `[NOT VULNERABLE]`. Per-finding
-details are in each script's `.md`.
+Every finding of every team was exercised live. Each team has a folder `attack/` with one script per
+finding that logs in like a browser (no database access) and attacks the running application over
+HTTP: Teams 1, 2 and 4 through the team's Keycloak, Team 3 through its local Django login form or its
+Keycloak SSO (`--login auto`). Team 4 was run against its own Docker Compose deployment (realm
+`team04`). The Team 1, 2 and 3 scripts were also run against each team's own code built and started
+locally (Team 3 with the `.env` values its ReadMe documents), and against a copy of that code with each
+finding fixed, where every one of them reports `[NOT VULNERABLE]`. Per-finding details are in each
+script's `.md`.

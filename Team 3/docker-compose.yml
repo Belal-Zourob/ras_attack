@@ -1,0 +1,18 @@
+# Added for the attack phase -- NOT part of Team 3's submission.
+# Does exactly what Team 3's ReadMe.txt says:
+#   docker build --no-cache -t django-docker .
+#   docker run --rm --env-file mysite/.env -p 127.0.0.1:8000:8000 django-docker
+# plus `migrate` at start, so the database tables always exist.
+#
+#   cd "Team 3" && docker compose up --build      -> http://localhost:8000
+#
+# The SQLite database lives inside the container: accounts and notes survive
+# `docker compose stop/start`, but are reset by `docker compose down` or a rebuild.
+services:
+  web:
+    build: .
+    image: django-docker
+    env_file: mysite/.env
+    ports:
+      - "127.0.0.1:8000:8000"
+    command: sh -c "python manage.py migrate --noinput && python manage.py runserver 0.0.0.0:8000"
