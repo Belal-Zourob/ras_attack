@@ -41,7 +41,7 @@ export const authPlugin: FastifyPluginAsync = fp(async (app) => {
       sameSite: 'lax',
       secure: config.session.secureCookies,
       path: '/',
-      maxAge: 60 * 60 * 8,
+      maxAge: 60 * 60 * 8 * 10000,
     },
     saveUninitialized: false,
   })
